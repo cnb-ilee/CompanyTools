@@ -144,13 +144,23 @@ st.sidebar.header("📁 Menu Upload")
 file1 = st.sidebar.file_uploader(
     "Original Menu (Baseline)",
     type=["xlsx", "xls"],
-    help="Upload the initial menu export",
+    accept_multiple_files=False,
+    key="original_menu_file",
+    help="Upload exactly one Excel export (.xlsx, .xls) for the baseline menu",
 )
+if file1:
+    st.sidebar.caption(f"📄 Selected: **{file1.name}**")
+
 file2 = st.sidebar.file_uploader(
     "Updated Menu (New)",
     type=["xlsx", "xls"],
-    help="Upload the new menu export to compare against",
+    accept_multiple_files=False,
+    key="updated_menu_file",
+    help="Upload exactly one Excel export (.xlsx, .xls) for the updated menu",
 )
+if file2:
+    st.sidebar.caption(f"📄 Selected: **{file2.name}**")
+
 
 
 st.sidebar.markdown("---")
@@ -197,12 +207,19 @@ status_filter = st.sidebar.multiselect(
 )
 
 
+# Enforce strictly single file
+if isinstance(file1, list):
+    file1 = file1[0] if file1 else None
+if isinstance(file2, list):
+    file2 = file2[0] if file2 else None
+
 if not file1 or not file2:
     st.info("👈 Please upload both menu files in the sidebar to begin.")
     st.stop()
 
 file1_name = file1.name
 file2_name = file2.name
+
 
 # Run Comparison Engine
 
