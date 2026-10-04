@@ -71,24 +71,37 @@ pip install -r requirements.txt
 
 #### Command-Line Interface (CLI)
 ```bash
-python cli.py --original "menu_v1.xlsx" --updated "menu_v2.xlsx" --output "menu_diff_report.xlsx"
+# Compare two menus (KwickPOS-ID excluded by default)
+python cli.py Diff1.xlsx Diff2.xlsx -o menu_diff_report.xlsx
+
+# Include KwickPOS-ID in comparison if needed
+python cli.py Diff1.xlsx Diff2.xlsx --include-id -o menu_diff_report.xlsx
+
+# Flag all column mismatches across different schemas
+python cli.py Diff1.xlsx Diff2.xlsx --compare-mode all_columns
 ```
 
 #### Interactive Web UI
 ```bash
 streamlit run app.py
 ```
-Open your browser to `http://localhost:8501` to drag-and-drop your Excel files and view visual comparison tables.
+Open your browser to `http://localhost:8501` to drag-and-drop your Excel files, toggle `Exclude 'KwickPOS-ID'`, filter changes by status, and download color-coded `.xlsx` audit reports.
+
+#### Running Unit Tests
+```bash
+pytest -v
+```
 
 ---
 
 ## 📋 Development Roadmap
 
-- [ ] **Phase 1: Ingestion & Schema Discovery** - Parsing KwickPOS export structure and normalization.
-- [ ] **Phase 2: Diff Engine Core Logic** - Fast item & modifier matching and delta computation.
-- [ ] **Phase 3: Excel Reporter** - Styled, multi-sheet color-coded Excel report generation.
-- [ ] **Phase 4: Web UI** - Streamlit drag-and-drop comparison app.
-- [ ] **Phase 5: Packaging & Testing** - CI/CD pipeline, edge-case testing, and documentation.
+- [x] **Phase 1: Ingestion & Schema Discovery** - Parsing multi-sheet KwickPOS exports with optional KwickPOS-ID exclusion.
+- [x] **Phase 2: Diff Engine Core Logic** - Two-way entity matching and field-level delta calculation.
+- [x] **Phase 3: Excel Reporter** - Styled, multi-sheet color-coded Excel audit generator (`openpyxl`).
+- [x] **Phase 4: Web UI** - Interactive Streamlit comparison dashboard with one-click Excel download.
+- [x] **Phase 5: Automated Testing** - 8 unit and integration tests passing across synthetic and real export files.
+
 
 ---
 

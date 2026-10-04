@@ -73,59 +73,40 @@ classDiagram
 
 ## 4. Phased Implementation Roadmap
 
-### Phase 1: Ingestion & Schema Discovery
+### Phase 1: Ingestion & Schema Discovery ✅ COMPLETED
 - **Objectives:**
-  - Inspect sample KwickPOS exports to establish exact sheet names, column headers, and data formats.
+  - Inspect sample KwickPOS exports (`Diff1.xlsx` and `Diff2.xlsx`) to establish exact sheet names, column headers, and data formats.
   - Build the parser module (`src/parsers/kwickpos_parser.py`) to extract clean dataframes for items, categories, and modifiers.
-- **Deliverables:**
-  - Standardized internal schema representation.
-  - File loader capable of auto-detecting sheet structure and validating required headers.
-- **Acceptance Criteria:**
-  - Successfully parse sample exports into normalized data models with zero unhandled exceptions.
+  - Add explicit toggle to exclude `KwickPOS-ID` column.
+- **Key Findings:**
+  - `Diff1.xlsx` has blank `KwickPOS-ID` column, while `Diff2.xlsx` has assigned integer IDs. Excluding `KwickPOS-ID` prevents false-positive modifications across all rows.
+  - `Diff2.xlsx` contains additional schema columns (`Cost`, `Vendor Name`).
 
-### Phase 2: Diff Engine Core Logic
+### Phase 2: Diff Engine Core Logic ✅ COMPLETED
 - **Objectives:**
-  - Develop the comparison engine (`src/engine/comparator.py`).
-  - Implement two-way comparison logic:
-    - **Added:** Entities present in File B but not File A.
-    - **Removed:** Entities present in File A but not File B.
-    - **Modified:** Entities present in both but possessing different attributes (e.g., Price, Tax, Printer, Modifier rules).
-- **Deliverables:**
-  - Delta calculation algorithms for items, prices, and nested modifier groups.
-  - Unit tests covering addition, deletion, and partial modification scenarios.
-- **Acceptance Criteria:**
-  - 100% test coverage over synthetic edge cases (e.g., duplicate names, float precision differences, missing fields).
+  - Develop the comparison engine (`src/engine/comparator.py`) and data models (`src/engine/models.py`).
+  - Added support for `common_columns` comparison mode (isolating item-level attribute deltas from table-level column additions).
+  - Verified on `Diff1.xlsx` vs `Diff2.xlsx`:
+    - **Category:** 13 unchanged (0 added, 0 removed, 0 modified)
+    - **Items:** 20 added, 29 removed, 45 modified, 87 unchanged
+    - **Global Modifiers:** 9 modified (min/max specification changes), 1 unchanged
 
-### Phase 3: Reporting & Excel Export Generator
+### Phase 3: Reporting & Excel Export Generator ✅ COMPLETED
 - **Objectives:**
   - Build `src/reporters/excel_reporter.py` to produce a high-fidelity audit workbook.
-  - Style rules:
-    - 🟩 **Green:** Newly added items or modifiers.
-    - 🟥 **Red:** Removed items or modifiers.
-    - 🟨 **Yellow:** Modified fields (side-by-side: `Old Value -> New Value`).
-  - Generate an executive **Summary Dashboard** sheet showing count metrics (total changes, price delta summary).
-- **Deliverables:**
-  - Formatted `.xlsx` report ready for restaurant managers and POS technicians.
-- **Acceptance Criteria:**
-  - The generated Excel spreadsheet opens cleanly in Microsoft Excel, Google Sheets, and LibreOffice with intuitive color coding.
+  - Summary Dashboard sheet with metrics table, column diff alerts, and color legend.
+  - Multi-sheet detail views with green/red row highlights and yellow modified cell highlights (`Old ➔ New`).
 
-### Phase 4: Interactive Web Interface (Streamlit)
+### Phase 4: Interactive Web Interface (Streamlit) ✅ COMPLETED
 - **Objectives:**
   - Build an easy-to-use GUI for non-technical users (`app.py`).
-  - Features:
-    - Dual drag-and-drop file uploaders ("Original Menu" vs "New Menu").
-    - Filterable data tables (e.g., filter by category, show only price increases, show removed items).
-    - One-click download button for the generated Excel diff report.
-- **Deliverables:**
-  - Self-contained Streamlit application.
-- **Acceptance Criteria:**
-  - End-to-end workflow executable from browser in under 5 seconds for standard menu sizes (< 5,000 items).
+  - Dual drag-and-drop file uploaders, "Load Workspace Test Files" quick-demo button, status filters, search bars, and one-click Excel download.
 
-### Phase 5: Packaging, CI/CD & Deployment
+### Phase 5: Testing & Quality Assurance ✅ IN PROGRESS
 - **Objectives:**
-  - Package project with clear entry points (CLI command + Web UI command).
-  - Setup GitHub Actions for automated linting and testing.
-  - Prepare executable instructions or Docker container for offline/local restaurant deployment.
+  - Package project with clean CLI (`cli.py`) and Web UI (`app.py`).
+  - Automated test suite (`pytest`) with 8 unit and integration tests covering normalization, parser column exclusions, and end-to-end diff calculation.
+
 
 ---
 

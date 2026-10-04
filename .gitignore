@@ -228,4 +228,9 @@ __marimo__/
 data/raw/
 data/output/
 *.tmp
+~$*.xlsx
+*.xlsx
+*.xls
+scratch_*.json
+
 
