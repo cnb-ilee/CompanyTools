@@ -1,9 +1,11 @@
 """Unit and integration tests for menu comparator engine."""
 from pathlib import Path
+
 import pandas as pd
-from src.parsers.kwickpos_parser import KwickPOSParser
+
 from src.engine.comparator import MenuComparator
 from src.engine.models import DiffStatus
+from src.parsers.kwickpos_parser import KwickPOSParser
 from src.reporters.excel_reporter import ExcelDiffReporter
 
 
@@ -67,12 +69,12 @@ def test_integration_diff1_and_diff2():
     assert items_summary.modified == 45
     assert items_summary.unchanged == 87
 
-    # Global Modifiers: 9 modified (min/max), 1 unchanged
+    # Global Modifiers: with KwickPOS-ID excluded, all 10 are identical
     mod_summary = result.sheets["Global Modifiers"].summary
     assert mod_summary.added == 0
     assert mod_summary.removed == 0
-    assert mod_summary.modified == 9
-    assert mod_summary.unchanged == 1
+    assert mod_summary.modified == 0
+    assert mod_summary.unchanged == 10
 
     # Verify report generation runs cleanly
     reporter = ExcelDiffReporter()

@@ -1,6 +1,6 @@
 """Unit tests for KwickPOS parser."""
-import pandas as pd
 from pathlib import Path
+
 from src.parsers.kwickpos_parser import KwickPOSParser
 
 
@@ -11,7 +11,7 @@ def test_parser_exclude_kwickpos_id():
 
     parser_excluded = KwickPOSParser(exclude_kwickpos_id=True)
     m1_excluded = parser_excluded.load_workbook(diff1_path)
-    for sheet_name, df in m1_excluded.items():
+    for df in m1_excluded.values():
         assert "KwickPOS-ID" not in df.columns
 
     parser_included = KwickPOSParser(exclude_kwickpos_id=False)

@@ -1,6 +1,10 @@
 """Unit tests for normalizer utilities."""
-import pytest
-from src.utils.normalizer import normalize_str, normalize_numeric, values_are_equal, is_empty_value
+from src.utils.normalizer import (
+    is_empty_value,
+    normalize_numeric,
+    normalize_str,
+    values_are_equal,
+)
 
 
 def test_is_empty_value():
