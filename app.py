@@ -149,33 +149,9 @@ file2 = st.sidebar.file_uploader(
     help="Upload the new menu export to compare against",
 )
 
-# Quick Demo button if files exist locally
-diff1_local = Path("Diff1.xlsx")
-diff2_local = Path("Diff2.xlsx")
-use_demo = False
-
-if not file1 and not file2 and diff1_local.exists() and diff2_local.exists():
-    if st.sidebar.button("📂 Load Workspace Test Files (Diff1.xlsx & Diff2.xlsx)"):
-        st.session_state["use_demo"] = True
-
-if st.session_state.get("use_demo"):
-    file1_source = diff1_local
-    file2_source = diff2_local
-    file1_name = "Diff1.xlsx"
-    file2_name = "Diff2.xlsx"
-    st.sidebar.info("Using workspace files: Diff1.xlsx & Diff2.xlsx")
-elif file1 and file2:
-    file1_source = file1
-    file2_source = file2
-    file1_name = file1.name
-    file2_name = file2.name
-else:
-    file1_source = None
-    file2_source = None
-    file1_name = ""
-    file2_name = ""
-
 st.sidebar.markdown("---")
+
+
 st.sidebar.header("⚙️ Comparison Settings")
 
 exclude_kwickpos_id = st.sidebar.checkbox(
@@ -214,9 +190,11 @@ status_filter = st.sidebar.multiselect(
 
 
 
-if not file1_source or not file2_source:
-    st.info("👈 Please upload both menu files in the sidebar, or click **'Load Workspace Test Files'** to begin.")
+if not file1 or not file2:
+    st.info("👈 Please upload both menu files in the sidebar to begin.")
     st.stop()
+
+
 
 
 # Run Comparison Engine
@@ -236,16 +214,16 @@ def run_diff(f1, f2, f1_name, f2_name, exclude_id, mode) -> MenuDiffResult:
     )
 
 
-# Read bytes if UploadedFile or path
-f1_input = file1_source.read_bytes() if hasattr(file1_source, "read_bytes") else file1_source.getvalue()
-f2_input = file2_source.read_bytes() if hasattr(file2_source, "read_bytes") else file2_source.getvalue()
+f1_input = file1.getvalue()
+f2_input = file2.getvalue()
 
 diff_result = run_diff(
     io.BytesIO(f1_input),
     io.BytesIO(f2_input),
-    file1_name,
-    file2_name,
+    file1.name,
+    file2.name,
     exclude_kwickpos_id,
+
     compare_mode,
 )
 
