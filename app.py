@@ -27,11 +27,101 @@ st.markdown(
         border-left: 5px solid #1F4E79;
         margin-bottom: 12px;
     }
-    .badge-added { background-color: #d4edda; color: #155724; padding: 4px 8px; border-radius: 4px; font-weight: bold; }
-    .badge-removed { background-color: #f8d7da; color: #721c24; padding: 4px 8px; border-radius: 4px; font-weight: bold; }
-    .badge-modified { background-color: #fff3cd; color: #856404; padding: 4px 8px; border-radius: 4px; font-weight: bold; }
-    .badge-unchanged { background-color: #e2e3e5; color: #383d41; padding: 4px 8px; }
+    
+    /* Multiselect Tags - Status Colors */
+    /* ADDED -> Green */
+    span[data-baseweb="tag"]:has([title*="Added" i]),
+    span[data-baseweb="tag"]:has([title*="ADDED" i]),
+    span[data-baseweb="tag"][aria-label*="Added" i],
+    span[data-baseweb="tag"][aria-label*="ADDED" i] {
+        background-color: #28a745 !important;
+        background: #28a745 !important;
+        border: 1px solid #1e7e34 !important;
+    }
+    span[data-baseweb="tag"]:has([title*="Added" i]) span,
+    span[data-baseweb="tag"]:has([title*="ADDED" i]) span,
+    span[data-baseweb="tag"][aria-label*="Added" i] span,
+    span[data-baseweb="tag"][aria-label*="ADDED" i] span {
+        color: #ffffff !important;
+        font-weight: 600 !important;
+    }
+    span[data-baseweb="tag"]:has([title*="Added" i]) svg,
+    span[data-baseweb="tag"]:has([title*="ADDED" i]) svg,
+    span[data-baseweb="tag"][aria-label*="Added" i] svg,
+    span[data-baseweb="tag"][aria-label*="ADDED" i] svg {
+        fill: #ffffff !important;
+    }
+
+    /* REMOVED -> Red */
+    span[data-baseweb="tag"]:has([title*="Removed" i]),
+    span[data-baseweb="tag"]:has([title*="REMOVED" i]),
+    span[data-baseweb="tag"][aria-label*="Removed" i],
+    span[data-baseweb="tag"][aria-label*="REMOVED" i] {
+        background-color: #dc3545 !important;
+        background: #dc3545 !important;
+        border: 1px solid #bd2130 !important;
+    }
+    span[data-baseweb="tag"]:has([title*="Removed" i]) span,
+    span[data-baseweb="tag"]:has([title*="REMOVED" i]) span,
+    span[data-baseweb="tag"][aria-label*="Removed" i] span,
+    span[data-baseweb="tag"][aria-label*="REMOVED" i] span {
+        color: #ffffff !important;
+        font-weight: 600 !important;
+    }
+    span[data-baseweb="tag"]:has([title*="Removed" i]) svg,
+    span[data-baseweb="tag"]:has([title*="REMOVED" i]) svg,
+    span[data-baseweb="tag"][aria-label*="Removed" i] svg,
+    span[data-baseweb="tag"][aria-label*="REMOVED" i] svg {
+        fill: #ffffff !important;
+    }
+
+    /* MODIFIED -> Yellow */
+    span[data-baseweb="tag"]:has([title*="Modified" i]),
+    span[data-baseweb="tag"]:has([title*="MODIFIED" i]),
+    span[data-baseweb="tag"][aria-label*="Modified" i],
+    span[data-baseweb="tag"][aria-label*="MODIFIED" i] {
+        background-color: #ffc107 !important;
+        background: #ffc107 !important;
+        border: 1px solid #d39e00 !important;
+    }
+    span[data-baseweb="tag"]:has([title*="Modified" i]) span,
+    span[data-baseweb="tag"]:has([title*="MODIFIED" i]) span,
+    span[data-baseweb="tag"][aria-label*="Modified" i] span,
+    span[data-baseweb="tag"][aria-label*="MODIFIED" i] span {
+        color: #212529 !important;
+        font-weight: 600 !important;
+    }
+    span[data-baseweb="tag"]:has([title*="Modified" i]) svg,
+    span[data-baseweb="tag"]:has([title*="MODIFIED" i]) svg,
+    span[data-baseweb="tag"][aria-label*="Modified" i] svg,
+    span[data-baseweb="tag"][aria-label*="MODIFIED" i] svg {
+        fill: #212529 !important;
+    }
+
+    /* UNCHANGED -> Neutral Gray */
+    span[data-baseweb="tag"]:has([title*="Unchanged" i]),
+    span[data-baseweb="tag"]:has([title*="UNCHANGED" i]),
+    span[data-baseweb="tag"][aria-label*="Unchanged" i],
+    span[data-baseweb="tag"][aria-label*="UNCHANGED" i] {
+        background-color: #6c757d !important;
+        background: #6c757d !important;
+        border: 1px solid #545b62 !important;
+    }
+    span[data-baseweb="tag"]:has([title*="Unchanged" i]) span,
+    span[data-baseweb="tag"]:has([title*="UNCHANGED" i]) span,
+    span[data-baseweb="tag"][aria-label*="Unchanged" i] span,
+    span[data-baseweb="tag"][aria-label*="UNCHANGED" i] span {
+        color: #ffffff !important;
+        font-weight: 600 !important;
+    }
+    span[data-baseweb="tag"]:has([title*="Unchanged" i]) svg,
+    span[data-baseweb="tag"]:has([title*="UNCHANGED" i]) svg,
+    span[data-baseweb="tag"][aria-label*="Unchanged" i] svg,
+    span[data-baseweb="tag"][aria-label*="UNCHANGED" i] svg {
+        fill: #ffffff !important;
+    }
     </style>
+
     """,
     unsafe_allow_html=True,
 )
@@ -95,11 +185,20 @@ compare_mode = st.sidebar.selectbox(
     format_func=lambda x: "Compare Common Columns (Ignore newly added columns)" if x == "common_columns" else "Compare All Columns (Flag missing columns as changed)",
 )
 
+STATUS_DISPLAY = {
+    "ADDED": "🟩 Added",
+    "REMOVED": "🟥 Removed",
+    "MODIFIED": "🟨 Modified",
+    "UNCHANGED": "⬜ Unchanged",
+}
+
 status_filter = st.sidebar.multiselect(
     "Filter by Status",
     options=["ADDED", "REMOVED", "MODIFIED", "UNCHANGED"],
     default=["ADDED", "REMOVED", "MODIFIED"],
+    format_func=lambda x: STATUS_DISPLAY.get(x, x),
 )
+
 
 if not file1_source or not file2_source:
     st.info("👈 Please upload both menu files in the sidebar, or click **'Load Workspace Test Files'** to begin.")
@@ -190,9 +289,10 @@ for idx, sheet_name in enumerate(sheet_names):
                 continue
 
             row_data = {
-                "Status": r.status.value,
+                "Status": STATUS_DISPLAY.get(r.status.value, r.status.value),
                 "Changes": r.changes_summary,
             }
+
             # Populate data fields
             source_dict = r.new_data if r.status != DiffStatus.REMOVED else r.old_data
             for col in sheet_diff.all_columns:
