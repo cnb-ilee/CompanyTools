@@ -1,6 +1,8 @@
 """Domain models for POS menu diffing."""
+
 from enum import Enum
 from typing import Any
+
 from pydantic import BaseModel, Field
 
 

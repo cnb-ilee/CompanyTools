@@ -1,6 +1,8 @@
 """Data normalization utilities for POS menu comparison."""
+
 import math
 from typing import Any
+
 import pandas as pd
 
 

@@ -1,8 +1,9 @@
 """Parser and normalizer for KwickPOS Excel export workbooks."""
+
 from pathlib import Path
 from typing import BinaryIO
+
 import pandas as pd
-import openpyxl
 
 from src.utils.normalizer import normalize_str
 
@@ -52,12 +53,12 @@ class KwickPOSParser:
 
             # Drop Unnamed trailing columns that are completely blank
             unnamed_blank_cols = [
-                c for c in df.columns
+                c
+                for c in df.columns
                 if str(c).startswith("Unnamed:") and df[c].isna().all()
             ]
             if unnamed_blank_cols:
                 df = df.drop(columns=unnamed_blank_cols)
-
 
             if df.empty:
                 continue
@@ -65,18 +66,24 @@ class KwickPOSParser:
             # Exclude KwickPOS-ID column if requested
             if exclude_kwickpos_id:
                 cols_to_drop = [
-                    c for c in df.columns
-                    if c.lower().replace(" ", "").replace("_", "").replace("-", "") == "kwickposid"
+                    c
+                    for c in df.columns
+                    if c.lower().replace(" ", "").replace("_", "").replace("-", "")
+                    == "kwickposid"
                 ]
                 if cols_to_drop:
                     df = df.drop(columns=cols_to_drop)
 
             # Strip whitespace in string columns
             for col in df.columns:
-                df[col] = df[col].apply(lambda x: normalize_str(x) if pd.notna(x) else None)
+                df[col] = df[col].apply(
+                    lambda x: normalize_str(x) if pd.notna(x) else None
+                )
 
             # Re-drop completely blank rows if any were made empty by stripping
-            non_empty_mask = df.apply(lambda row: any(normalize_str(val) != "" for val in row), axis=1)
+            non_empty_mask = df.apply(
+                lambda row: any(normalize_str(val) != "" for val in row), axis=1
+            )
             df = df[non_empty_mask].reset_index(drop=True)
 
             if not df.empty:
@@ -95,7 +102,9 @@ class KwickPOSParser:
         if sheet_key in self.DEFAULT_PRIMARY_KEYS:
             desired_keys = self.DEFAULT_PRIMARY_KEYS[sheet_key]
             # Check if all desired keys exist in columns (case-insensitive)
-            matched_keys = [col_lookup[k.lower()] for k in desired_keys if k.lower() in col_lookup]
+            matched_keys = [
+                col_lookup[k.lower()] for k in desired_keys if k.lower() in col_lookup
+            ]
             if len(matched_keys) == len(desired_keys):
                 return matched_keys
             # Partial fallback if 'Category Name' is missing from Items

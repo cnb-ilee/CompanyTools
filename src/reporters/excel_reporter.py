@@ -1,24 +1,38 @@
 """Excel export reporter formatting POS menu comparison deltas with openpyxl."""
+
 from datetime import datetime
 from pathlib import Path
 from typing import BinaryIO
+
 import openpyxl
-from openpyxl.styles import PatternFill, Font, Alignment, Border, Side
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-from src.engine.models import MenuDiffResult, DiffStatus, SheetDiff
+from src.engine.models import DiffStatus, MenuDiffResult, SheetDiff
 
 
 class ExcelDiffReporter:
     """Generates styled Excel workbooks containing color-coded menu differences and summary dashboards."""
 
     # Color Fills
-    FILL_ADDED = PatternFill(start_color="E2EFDA", end_color="E2EFDA", fill_type="solid")       # Light Soft Green
-    FILL_REMOVED = PatternFill(start_color="FCE4D6", end_color="FCE4D6", fill_type="solid")     # Light Soft Red
-    FILL_MODIFIED = PatternFill(start_color="FFF2CC", end_color="FFF2CC", fill_type="solid")   # Soft Yellow
-    FILL_CELL_CHANGED = PatternFill(start_color="FFE699", end_color="FFE699", fill_type="solid") # Darker Yellow for changed cells
-    FILL_HEADER = PatternFill(start_color="1F4E79", end_color="1F4E79", fill_type="solid")     # Dark Navy
-    FILL_SUBHEADER = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")  # Light Slate
+    FILL_ADDED = PatternFill(
+        start_color="E2EFDA", end_color="E2EFDA", fill_type="solid"
+    )  # Light Soft Green
+    FILL_REMOVED = PatternFill(
+        start_color="FCE4D6", end_color="FCE4D6", fill_type="solid"
+    )  # Light Soft Red
+    FILL_MODIFIED = PatternFill(
+        start_color="FFF2CC", end_color="FFF2CC", fill_type="solid"
+    )  # Soft Yellow
+    FILL_CELL_CHANGED = PatternFill(
+        start_color="FFE699", end_color="FFE699", fill_type="solid"
+    )  # Darker Yellow for changed cells
+    FILL_HEADER = PatternFill(
+        start_color="1F4E79", end_color="1F4E79", fill_type="solid"
+    )  # Dark Navy
+    FILL_SUBHEADER = PatternFill(
+        start_color="D9E1F2", end_color="D9E1F2", fill_type="solid"
+    )  # Light Slate
 
     # Fonts
     FONT_TITLE = Font(name="Segoe UI", size=16, bold=True, color="1F4E79")
@@ -61,7 +75,9 @@ class ExcelDiffReporter:
         # Save output
         wb.save(output_target)
 
-    def _build_summary_sheet(self, wb: openpyxl.Workbook, diff_result: MenuDiffResult) -> None:
+    def _build_summary_sheet(
+        self, wb: openpyxl.Workbook, diff_result: MenuDiffResult
+    ) -> None:
         ws = wb.create_sheet(title="Summary Dashboard", index=0)
         ws.views.sheetView[0].showGridLines = True
 
@@ -91,9 +107,24 @@ class ExcelDiffReporter:
         ws.merge_cells("D3:E3")
 
         legend_items = [
-            ("ADDED", "🟩 Newly added to Menu 2", self.FILL_ADDED, self.FONT_STATUS_ADDED),
-            ("REMOVED", "🟥 Removed from Menu 1", self.FILL_REMOVED, self.FONT_STATUS_REMOVED),
-            ("MODIFIED", "🟨 Value changed between versions", self.FILL_MODIFIED, self.FONT_STATUS_MODIFIED),
+            (
+                "ADDED",
+                "🟩 Newly added to Menu 2",
+                self.FILL_ADDED,
+                self.FONT_STATUS_ADDED,
+            ),
+            (
+                "REMOVED",
+                "🟥 Removed from Menu 1",
+                self.FILL_REMOVED,
+                self.FONT_STATUS_REMOVED,
+            ),
+            (
+                "MODIFIED",
+                "🟨 Value changed between versions",
+                self.FILL_MODIFIED,
+                self.FONT_STATUS_MODIFIED,
+            ),
         ]
         for idx, (code, desc, fill, font) in enumerate(legend_items, start=4):
             c1 = ws[f"D{idx}"]
@@ -123,7 +154,9 @@ class ExcelDiffReporter:
             cell = ws.cell(row=start_row, column=col_idx, value=header)
             cell.font = self.FONT_HEADER
             cell.fill = self.FILL_HEADER
-            cell.alignment = Alignment(horizontal="center" if col_idx > 1 else "left", vertical="center")
+            cell.alignment = Alignment(
+                horizontal="center" if col_idx > 1 else "left", vertical="center"
+            )
             cell.border = self.THIN_BORDER
 
         ws.row_dimensions[start_row].height = 24
@@ -159,7 +192,9 @@ class ExcelDiffReporter:
             for col_idx, val in enumerate(values, start=1):
                 cell = ws.cell(row=curr_row, column=col_idx, value=val)
                 cell.font = self.FONT_REGULAR
-                cell.alignment = Alignment(horizontal="center" if col_idx > 1 else "left")
+                cell.alignment = Alignment(
+                    horizontal="center" if col_idx > 1 else "left"
+                )
                 cell.border = self.THIN_BORDER
 
                 # Soft color highlight on change counts
@@ -195,7 +230,9 @@ class ExcelDiffReporter:
 
         self._auto_fit_columns(ws)
 
-    def _build_detail_sheet(self, wb: openpyxl.Workbook, sheet_name: str, sheet_diff: SheetDiff) -> None:
+    def _build_detail_sheet(
+        self, wb: openpyxl.Workbook, sheet_name: str, sheet_diff: SheetDiff
+    ) -> None:
         title = f"{sheet_name} Diff"[:31]
         ws = wb.create_sheet(title=title)
         ws.views.sheetView[0].showGridLines = True
@@ -243,7 +280,9 @@ class ExcelDiffReporter:
             details_cell.border = self.THIN_BORDER
 
             # Data row mapping: for ADDED/MODIFIED/UNCHANGED use new_data; for REMOVED use old_data
-            data_dict = row_diff.new_data if status != DiffStatus.REMOVED else row_diff.old_data
+            data_dict = (
+                row_diff.new_data if status != DiffStatus.REMOVED else row_diff.old_data
+            )
             changed_field_names = {f.field_name: f for f in row_diff.field_diffs}
 
             for col_idx, col_name in enumerate(sheet_diff.all_columns, start=3):

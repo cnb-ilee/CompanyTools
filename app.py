@@ -1,13 +1,14 @@
 """Interactive Streamlit application for comparing KwickPOS menu export spreadsheets."""
+
 import io
-from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
-from src.parsers.kwickpos_parser import KwickPOSParser
 from src.engine.comparator import MenuComparator
-from src.reporters.excel_reporter import ExcelDiffReporter
 from src.engine.models import DiffStatus, MenuDiffResult
+from src.parsers.kwickpos_parser import KwickPOSParser
+from src.reporters.excel_reporter import ExcelDiffReporter
 
 # Page configuration
 st.set_page_config(
@@ -133,7 +134,9 @@ st.markdown(
 )
 
 st.title("🍱 KwickPOS Menu Comparison Tool")
-st.caption("Accurately compare two KwickPOS menu exports and track added, removed, and modified items, categories, and modifiers.")
+st.caption(
+    "Accurately compare two KwickPOS menu exports and track added, removed, and modified items, categories, and modifiers."
+)
 
 # Sidebar Controls
 st.sidebar.header("📁 Menu Upload")
@@ -165,7 +168,11 @@ compare_mode = st.sidebar.selectbox(
     "Comparison Mode",
     options=["common_columns", "all_columns"],
     index=0,
-    format_func=lambda x: "Compare Common Columns (Ignore newly added columns)" if x == "common_columns" else "Compare All Columns (Flag missing columns as changed)",
+    format_func=lambda x: (
+        "Compare Common Columns (Ignore newly added columns)"
+        if x == "common_columns"
+        else "Compare All Columns (Flag missing columns as changed)"
+    ),
 )
 
 STATUS_DISPLAY = {
@@ -190,15 +197,16 @@ status_filter = st.sidebar.multiselect(
 )
 
 
-
 if not file1 or not file2:
     st.info("👈 Please upload both menu files in the sidebar to begin.")
     st.stop()
 
-
-
+file1_name = file1.name
+file2_name = file2.name
 
 # Run Comparison Engine
+
+
 @st.cache_data(show_spinner="Analyzing and comparing menus...")
 def run_diff(f1, f2, f1_name, f2_name, exclude_id, mode) -> MenuDiffResult:
     parser = KwickPOSParser(exclude_kwickpos_id=exclude_id)
@@ -224,7 +232,6 @@ diff_result = run_diff(
     file1.name,
     file2.name,
     exclude_kwickpos_id,
-
     compare_mode,
 )
 
@@ -234,13 +241,22 @@ with col_m1:
     st.metric("Total Changes", diff_result.total_changes)
 with col_m2:
     items_summary = diff_result.sheets.get("Items", None)
-    st.metric("Items Added", f"🟩 {items_summary.summary.added if items_summary else 0}")
+    st.metric(
+        "Items Added", f"🟩 {items_summary.summary.added if items_summary else 0}"
+    )
 with col_m3:
-    st.metric("Items Removed", f"🟥 {items_summary.summary.removed if items_summary else 0}")
+    st.metric(
+        "Items Removed", f"🟥 {items_summary.summary.removed if items_summary else 0}"
+    )
 with col_m4:
-    st.metric("Items Modified", f"🟨 {items_summary.summary.modified if items_summary else 0}")
+    st.metric(
+        "Items Modified", f"🟨 {items_summary.summary.modified if items_summary else 0}"
+    )
 with col_m5:
-    st.metric("Items Unchanged", f"⬜ {items_summary.summary.unchanged if items_summary else 0}")
+    st.metric(
+        "Items Unchanged",
+        f"⬜ {items_summary.summary.unchanged if items_summary else 0}",
+    )
 
 # Download Excel Report Button
 buffer = io.BytesIO()
@@ -273,7 +289,9 @@ for idx, sheet_name in enumerate(sheet_names):
         )
 
         if sheet_diff.columns_only_in_new:
-            st.info(f"ℹ️ New columns present only in {file2_name}: {', '.join(sheet_diff.columns_only_in_new)}")
+            st.info(
+                f"ℹ️ New columns present only in {file2_name}: {', '.join(sheet_diff.columns_only_in_new)}"
+            )
 
         # Build display table
         table_rows = []
@@ -286,7 +304,6 @@ for idx, sheet_name in enumerate(sheet_names):
                 "Changes": r.changes_summary,
             }
 
-
             # Populate data fields
             source_dict = r.new_data if r.status != DiffStatus.REMOVED else r.old_data
             for col in sheet_diff.all_columns:
@@ -297,9 +314,16 @@ for idx, sheet_name in enumerate(sheet_names):
             df_display = pd.DataFrame(table_rows)
 
             # Search bar
-            search_query = st.text_input(f"Search within {sheet_name}:", key=f"search_{sheet_name}")
+            search_query = st.text_input(
+                f"Search within {sheet_name}:", key=f"search_{sheet_name}"
+            )
             if search_query:
-                mask = df_display.astype(str).apply(lambda row: row.str.contains(search_query, case=False).any(), axis=1)
+                mask = df_display.astype(str).apply(
+                    lambda row, query=search_query: row.str.contains(
+                        query, case=False
+                    ).any(),
+                    axis=1,
+                )
                 df_display = df_display[mask]
 
             st.dataframe(df_display, use_container_width=True, hide_index=True)
@@ -318,9 +342,13 @@ with tabs[-1]:
     if not modified_items:
         st.success("No modified items found!")
     else:
-        st.write(f"Showing **{len(modified_items)}** modified entries across all sheets:")
+        st.write(
+            f"Showing **{len(modified_items)}** modified entries across all sheets:"
+        )
         for s_name, r in modified_items:
-            with st.expander(f"[{s_name}] {r.pk_display} — ({len(r.field_diffs)} changes)"):
+            with st.expander(
+                f"[{s_name}] {r.pk_display} — ({len(r.field_diffs)} changes)"
+            ):
                 diff_rows = [
                     {
                         "Field": f.field_name,

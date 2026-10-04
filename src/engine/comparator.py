@@ -1,10 +1,20 @@
 """Core comparison engine for POS menus."""
+
 from typing import Any
+
 import pandas as pd
 
 from src.parsers.kwickpos_parser import KwickPOSParser
 from src.utils.normalizer import normalize_str, values_are_equal
-from .models import DiffStatus, FieldDiff, RowDiff, SheetSummary, SheetDiff, MenuDiffResult
+
+from .models import (
+    DiffStatus,
+    FieldDiff,
+    MenuDiffResult,
+    RowDiff,
+    SheetDiff,
+    SheetSummary,
+)
 
 
 class MenuComparator:
@@ -46,7 +56,11 @@ class MenuComparator:
 
         # Columns to compare for field changes
         if compare_mode == "common_columns":
-            cols_to_compare = [c for c in all_cols if c in df1.columns and c in df2.columns and c not in pk_cols]
+            cols_to_compare = [
+                c
+                for c in all_cols
+                if c in df1.columns and c in df2.columns and c not in pk_cols
+            ]
         else:
             cols_to_compare = [c for c in all_cols if c not in pk_cols]
 
@@ -106,7 +120,6 @@ class MenuComparator:
                                 new_value=v2,
                             )
                         )
-
 
                 if field_diffs:
                     row_diffs.append(
@@ -200,7 +213,6 @@ class MenuComparator:
 
             diff = self.compare_sheet(s_name, df1, df2, compare_mode=compare_mode)
             sheet_diffs[s_name] = diff
-
 
         return MenuDiffResult(
             file1_name=file1_name,

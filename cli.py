@@ -1,10 +1,11 @@
 """Command-line interface for comparing KwickPOS menu export files."""
+
 import argparse
 import sys
 from pathlib import Path
 
-from src.parsers.kwickpos_parser import KwickPOSParser
 from src.engine.comparator import MenuComparator
+from src.parsers.kwickpos_parser import KwickPOSParser
 from src.reporters.excel_reporter import ExcelDiffReporter
 
 
@@ -87,11 +88,12 @@ def main() -> int:
         compare_mode=args.compare_mode,
     )
 
-
     print("\n" + "=" * 65)
     print("           KWICKPOS MENU COMPARISON SUMMARY")
     print("=" * 65)
-    print(f"{'Sheet Name':<20} | {'Added':<6} | {'Removed':<7} | {'Modified':<8} | {'Unchanged':<9}")
+    print(
+        f"{'Sheet Name':<20} | {'Added':<6} | {'Removed':<7} | {'Modified':<8} | {'Unchanged':<9}"
+    )
     print("-" * 65)
 
     for sheet_name, sheet_diff in diff_result.sheets.items():
