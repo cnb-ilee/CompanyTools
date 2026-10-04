@@ -28,98 +28,104 @@ st.markdown(
         margin-bottom: 12px;
     }
     
-    /* Multiselect Tags - Status Colors */
-    /* ADDED -> Green */
-    span[data-baseweb="tag"]:has([title*="Added" i]),
-    span[data-baseweb="tag"]:has([title*="ADDED" i]),
+    /* Multiselect Tag Boxes - Streamlit 1.65+ native and BaseWeb */
+    
+    /* ADDED -> Entire Box Solid Green */
+    [data-testid="stMultiSelectTagsContainer"] [data-tag][aria-label*="Added" i],
+    [data-testid="stMultiSelectTagsContainer"] [data-tag]:has([title*="Added" i]),
+    span[data-tag][aria-label*="Added" i],
+    span[data-tag]:has([title*="Added" i]),
     span[data-baseweb="tag"][aria-label*="Added" i],
-    span[data-baseweb="tag"][aria-label*="ADDED" i] {
+    span[data-baseweb="tag"]:has([title*="Added" i]),
+    .e1kig3hy3[aria-label*="Added" i],
+    .e1kig3hy3:has([title*="Added" i]) {
         background-color: #28a745 !important;
         background: #28a745 !important;
         border: 1px solid #1e7e34 !important;
-    }
-    span[data-baseweb="tag"]:has([title*="Added" i]) span,
-    span[data-baseweb="tag"]:has([title*="ADDED" i]) span,
-    span[data-baseweb="tag"][aria-label*="Added" i] span,
-    span[data-baseweb="tag"][aria-label*="ADDED" i] span {
         color: #ffffff !important;
+    }
+    [data-testid="stMultiSelectTagsContainer"] [data-tag][aria-label*="Added" i] *,
+    [data-testid="stMultiSelectTagsContainer"] [data-tag]:has([title*="Added" i]) *,
+    span[data-tag][aria-label*="Added" i] *,
+    span[data-tag]:has([title*="Added" i]) * {
+        color: #ffffff !important;
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
         font-weight: 600 !important;
     }
-    span[data-baseweb="tag"]:has([title*="Added" i]) svg,
-    span[data-baseweb="tag"]:has([title*="ADDED" i]) svg,
-    span[data-baseweb="tag"][aria-label*="Added" i] svg,
-    span[data-baseweb="tag"][aria-label*="ADDED" i] svg {
-        fill: #ffffff !important;
-    }
 
-    /* REMOVED -> Red */
-    span[data-baseweb="tag"]:has([title*="Removed" i]),
-    span[data-baseweb="tag"]:has([title*="REMOVED" i]),
+    /* REMOVED -> Entire Box Solid Red */
+    [data-testid="stMultiSelectTagsContainer"] [data-tag][aria-label*="Removed" i],
+    [data-testid="stMultiSelectTagsContainer"] [data-tag]:has([title*="Removed" i]),
+    span[data-tag][aria-label*="Removed" i],
+    span[data-tag]:has([title*="Removed" i]),
     span[data-baseweb="tag"][aria-label*="Removed" i],
-    span[data-baseweb="tag"][aria-label*="REMOVED" i] {
+    span[data-baseweb="tag"]:has([title*="Removed" i]),
+    .e1kig3hy3[aria-label*="Removed" i],
+    .e1kig3hy3:has([title*="Removed" i]) {
         background-color: #dc3545 !important;
         background: #dc3545 !important;
         border: 1px solid #bd2130 !important;
-    }
-    span[data-baseweb="tag"]:has([title*="Removed" i]) span,
-    span[data-baseweb="tag"]:has([title*="REMOVED" i]) span,
-    span[data-baseweb="tag"][aria-label*="Removed" i] span,
-    span[data-baseweb="tag"][aria-label*="REMOVED" i] span {
         color: #ffffff !important;
-        font-weight: 600 !important;
     }
-    span[data-baseweb="tag"]:has([title*="Removed" i]) svg,
-    span[data-baseweb="tag"]:has([title*="REMOVED" i]) svg,
-    span[data-baseweb="tag"][aria-label*="Removed" i] svg,
-    span[data-baseweb="tag"][aria-label*="REMOVED" i] svg {
+    [data-testid="stMultiSelectTagsContainer"] [data-tag][aria-label*="Removed" i] *,
+    [data-testid="stMultiSelectTagsContainer"] [data-tag]:has([title*="Removed" i]) *,
+    span[data-tag][aria-label*="Removed" i] *,
+    span[data-tag]:has([title*="Removed" i]) * {
+        color: #ffffff !important;
         fill: #ffffff !important;
-    }
-
-    /* MODIFIED -> Yellow */
-    span[data-baseweb="tag"]:has([title*="Modified" i]),
-    span[data-baseweb="tag"]:has([title*="MODIFIED" i]),
-    span[data-baseweb="tag"][aria-label*="Modified" i],
-    span[data-baseweb="tag"][aria-label*="MODIFIED" i] {
-        background-color: #ffc107 !important;
-        background: #ffc107 !important;
-        border: 1px solid #d39e00 !important;
-    }
-    span[data-baseweb="tag"]:has([title*="Modified" i]) span,
-    span[data-baseweb="tag"]:has([title*="MODIFIED" i]) span,
-    span[data-baseweb="tag"][aria-label*="Modified" i] span,
-    span[data-baseweb="tag"][aria-label*="MODIFIED" i] span {
-        color: #212529 !important;
+        stroke: #ffffff !important;
         font-weight: 600 !important;
     }
-    span[data-baseweb="tag"]:has([title*="Modified" i]) svg,
-    span[data-baseweb="tag"]:has([title*="MODIFIED" i]) svg,
-    span[data-baseweb="tag"][aria-label*="Modified" i] svg,
-    span[data-baseweb="tag"][aria-label*="MODIFIED" i] svg {
-        fill: #212529 !important;
+
+    /* MODIFIED -> Entire Box Solid Yellow / Amber */
+    [data-testid="stMultiSelectTagsContainer"] [data-tag][aria-label*="Modified" i],
+    [data-testid="stMultiSelectTagsContainer"] [data-tag]:has([title*="Modified" i]),
+    span[data-tag][aria-label*="Modified" i],
+    span[data-tag]:has([title*="Modified" i]),
+    span[data-baseweb="tag"][aria-label*="Modified" i],
+    span[data-baseweb="tag"]:has([title*="Modified" i]),
+    .e1kig3hy3[aria-label*="Modified" i],
+    .e1kig3hy3:has([title*="Modified" i]) {
+        background-color: #d97706 !important;
+        background: #d97706 !important;
+        border: 1px solid #b45309 !important;
+        color: #ffffff !important;
+    }
+    [data-testid="stMultiSelectTagsContainer"] [data-tag][aria-label*="Modified" i] *,
+    [data-testid="stMultiSelectTagsContainer"] [data-tag]:has([title*="Modified" i]) *,
+    span[data-tag][aria-label*="Modified" i] *,
+    span[data-tag]:has([title*="Modified" i]) * {
+        color: #ffffff !important;
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
+        font-weight: 600 !important;
     }
 
-    /* UNCHANGED -> Neutral Gray */
-    span[data-baseweb="tag"]:has([title*="Unchanged" i]),
-    span[data-baseweb="tag"]:has([title*="UNCHANGED" i]),
+    /* UNCHANGED -> Entire Box Slate Gray */
+    [data-testid="stMultiSelectTagsContainer"] [data-tag][aria-label*="Unchanged" i],
+    [data-testid="stMultiSelectTagsContainer"] [data-tag]:has([title*="Unchanged" i]),
+    span[data-tag][aria-label*="Unchanged" i],
+    span[data-tag]:has([title*="Unchanged" i]),
     span[data-baseweb="tag"][aria-label*="Unchanged" i],
-    span[data-baseweb="tag"][aria-label*="UNCHANGED" i] {
+    span[data-baseweb="tag"]:has([title*="Unchanged" i]),
+    .e1kig3hy3[aria-label*="Unchanged" i],
+    .e1kig3hy3:has([title*="Unchanged" i]) {
         background-color: #6c757d !important;
         background: #6c757d !important;
         border: 1px solid #545b62 !important;
-    }
-    span[data-baseweb="tag"]:has([title*="Unchanged" i]) span,
-    span[data-baseweb="tag"]:has([title*="UNCHANGED" i]) span,
-    span[data-baseweb="tag"][aria-label*="Unchanged" i] span,
-    span[data-baseweb="tag"][aria-label*="UNCHANGED" i] span {
         color: #ffffff !important;
+    }
+    [data-testid="stMultiSelectTagsContainer"] [data-tag][aria-label*="Unchanged" i] *,
+    [data-testid="stMultiSelectTagsContainer"] [data-tag]:has([title*="Unchanged" i]) *,
+    span[data-tag][aria-label*="Unchanged" i] *,
+    span[data-tag]:has([title*="Unchanged" i]) * {
+        color: #ffffff !important;
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
         font-weight: 600 !important;
     }
-    span[data-baseweb="tag"]:has([title*="Unchanged" i]) svg,
-    span[data-baseweb="tag"]:has([title*="UNCHANGED" i]) svg,
-    span[data-baseweb="tag"][aria-label*="Unchanged" i] svg,
-    span[data-baseweb="tag"][aria-label*="UNCHANGED" i] svg {
-        fill: #ffffff !important;
-    }
+
     </style>
 
     """,
@@ -186,6 +192,13 @@ compare_mode = st.sidebar.selectbox(
 )
 
 STATUS_DISPLAY = {
+    "ADDED": "Added",
+    "REMOVED": "Removed",
+    "MODIFIED": "Modified",
+    "UNCHANGED": "Unchanged",
+}
+
+TABLE_STATUS_DISPLAY = {
     "ADDED": "🟩 Added",
     "REMOVED": "🟥 Removed",
     "MODIFIED": "🟨 Modified",
@@ -198,6 +211,7 @@ status_filter = st.sidebar.multiselect(
     default=["ADDED", "REMOVED", "MODIFIED"],
     format_func=lambda x: STATUS_DISPLAY.get(x, x),
 )
+
 
 
 if not file1_source or not file2_source:
@@ -289,9 +303,10 @@ for idx, sheet_name in enumerate(sheet_names):
                 continue
 
             row_data = {
-                "Status": STATUS_DISPLAY.get(r.status.value, r.status.value),
+                "Status": TABLE_STATUS_DISPLAY.get(r.status.value, r.status.value),
                 "Changes": r.changes_summary,
             }
+
 
             # Populate data fields
             source_dict = r.new_data if r.status != DiffStatus.REMOVED else r.old_data
