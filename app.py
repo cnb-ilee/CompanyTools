@@ -139,15 +139,16 @@ st.caption("Accurately compare two KwickPOS menu exports and track added, remove
 st.sidebar.header("📁 Menu Upload")
 
 file1 = st.sidebar.file_uploader(
-    "Original Menu (Baseline / Diff 1)",
+    "Original Menu (Baseline)",
     type=["xlsx", "xls"],
     help="Upload the initial menu export",
 )
 file2 = st.sidebar.file_uploader(
-    "Updated Menu (New / Diff 2)",
+    "Updated Menu (New)",
     type=["xlsx", "xls"],
     help="Upload the new menu export to compare against",
 )
+
 
 st.sidebar.markdown("---")
 
