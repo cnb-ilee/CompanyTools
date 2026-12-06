@@ -4,6 +4,17 @@ Automated diff and audit engine for comparing two KwickPOS menu export spreadshe
 
 For full architectural diagrams, schema notes, and the phased implementation roadmap, see [docs/architecture.md](docs/architecture.md).
 
+## Session handoff
+
+`HANDOFF.md` carries the state of the work from one session to the next, for any agent.
+
+- At the start of a session, read `HANDOFF.md` before anything else and continue from its
+  "Next steps". Open other files only when a step points to them.
+- When the user asks for a handoff ("handoff", "update the handoff", "wrap up", or `/handoff`),
+  rewrite `HANDOFF.md` in place with the sections Goal right now, Where things stand, Next steps,
+  Open questions and Gotchas. Keep it under about 80 lines, link to files rather than copying
+  them, drop anything finished, update "Last updated", and never record secrets or one-time codes.
+
 ## Tech Stack
 - **Language / Runtime:** Python 3.10+ (project `.venv` uses Python 3.14 on Windows)
 - **Frameworks & Libraries:** `pandas`, `openpyxl`, `pydantic`, `streamlit`, `pytest`, `ruff`
