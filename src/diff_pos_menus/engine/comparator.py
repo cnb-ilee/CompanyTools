@@ -44,8 +44,8 @@ from typing import Any
 
 import pandas as pd
 
-from src.parsers.kwickpos_parser import KwickPOSParser
-from src.utils.normalizer import normalize_str, values_are_equal
+from diff_pos_menus.parsers.kwickpos_parser import KwickPOSParser
+from diff_pos_menus.utils.normalizer import normalize_str, values_are_equal
 
 from .models import (
     DiffStatus,

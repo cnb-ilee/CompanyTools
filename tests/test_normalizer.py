@@ -1,5 +1,5 @@
 """Unit tests for normalizer utilities."""
-from src.utils.normalizer import (
+from diff_pos_menus.utils.normalizer import (
     is_empty_value,
     normalize_numeric,
     normalize_str,

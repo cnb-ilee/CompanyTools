@@ -1,7 +1,7 @@
 """Unit tests for KwickPOS parser."""
 from pathlib import Path
 
-from src.parsers.kwickpos_parser import KwickPOSParser
+from diff_pos_menus.parsers.kwickpos_parser import KwickPOSParser
 
 
 def test_parser_exclude_kwickpos_id():

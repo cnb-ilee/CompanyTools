@@ -10,24 +10,25 @@ For full architectural diagrams, schema notes, and the phased implementation roa
 - **Package Manager:** `pip` inside `.venv`
 
 ## Standard Commands
-- **Install:** `.venv\Scripts\pip install -r requirements.txt`
-- **Dev / Run Web UI:** `.venv\Scripts\streamlit run src/app.py`
-- **Run CLI:** `.venv\Scripts\python -m src.cli Diff1.xlsx Diff2.xlsx -o menu_diff_report.xlsx`
+- **Install:** `.venv\Scripts\pip install -e ".[dev]"`
+- **Dev / Run Web UI:** `.venv\Scripts\streamlit run src/diff_pos_menus/app.py`
+- **Run CLI:** `.venv\Scripts\diff-pos-menus Diff1.xlsx Diff2.xlsx -o menu_diff_report.xlsx` (or `.venv\Scripts\python -m diff_pos_menus ...`)
 - **Test:** `.venv\Scripts\pytest`
 - **Lint / Format:** `.venv\Scripts\ruff check .`
 
 ## Project Structure
-- `src/` — Core application source code and entrypoints:
-  - `src/app.py` — Interactive Streamlit web UI (`streamlit run src/app.py`)
-  - `src/cli.py` — Command-line interface (`python -m src.cli` or `python src/cli.py`)
-  - `src/parsers/kwickpos_parser.py` — Multi-sheet Excel ingestion, blank cleanup, `KwickPOS-ID` exclusion, primary-key resolution
-  - `src/engine/models.py` — Pydantic domain models (`MenuDiffResult`, `SheetDiff`, `RowDiff`, `FieldDiff`, `DiffStatus`)
-  - `src/engine/comparator.py` — $O(N + M)$ hash-indexed comparison engine and schema-drift handling (`common_columns` vs `all_columns`)
-  - `src/reporters/excel_reporter.py` — Styled multi-sheet Excel report generator (`openpyxl`)
-  - `src/utils/normalizer.py` — Empty-cell, numeric/currency, and string normalization
-- `tests/` — Pytest unit and integration suite (`test_normalizer.py`, `test_parser.py`, `test_comparator.py`)
+- `src/diff_pos_menus/` — Core application package:
+  - `src/diff_pos_menus/__main__.py` — Module entrypoint (`python -m diff_pos_menus`)
+  - `src/diff_pos_menus/app.py` — Interactive Streamlit web UI (`streamlit run src/diff_pos_menus/app.py`)
+  - `src/diff_pos_menus/cli.py` — Command-line interface (`diff-pos-menus` console script)
+  - `src/diff_pos_menus/parsers/kwickpos_parser.py` — Multi-sheet Excel ingestion, blank cleanup, `KwickPOS-ID` exclusion, primary-key resolution
+  - `src/diff_pos_menus/engine/models.py` — Pydantic domain models (`MenuDiffResult`, `SheetDiff`, `RowDiff`, `FieldDiff`, `DiffStatus`)
+  - `src/diff_pos_menus/engine/comparator.py` — $O(N + M)$ hash-indexed comparison engine and schema-drift handling (`common_columns` vs `all_columns`)
+  - `src/diff_pos_menus/reporters/excel_reporter.py` — Styled multi-sheet Excel report generator (`openpyxl`)
+  - `src/diff_pos_menus/utils/normalizer.py` — Empty-cell, numeric/currency, and string normalization
+- `tests/` — Pytest unit and integration suite (`test_normalizer.py`, `test_parser.py`, `test_comparator.py`, `test_cli.py`)
 - `docs/` — Architecture notes, specs, and roadmap ([docs/architecture.md](docs/architecture.md))
-- `.agents/` — Workspace-level agent rules (`rules/`) and skills (`skills/`)
+- `.agents/` — Workspace-level agent rules (`rules/`) and standalone skill (`skills/kwickpos-menu-diff/SKILL.md`)
 
 ## Architecture & Domain Context
 - **Schema-Resilient Ingestion:** POS exports may differ in column sets (e.g., `Diff2.xlsx` adds `Cost` and `Vendor Name`). Default `compare_mode="common_columns"` isolates item-level deltas without flagging every row as modified when a new column appears.
@@ -37,7 +38,7 @@ For full architectural diagrams, schema notes, and the phased implementation roa
 
 ## Guardrails & Conventions
 - **Never commit spreadsheets:** `.xlsx` and `.xls` files (including `Diff1.xlsx`, `Diff2.xlsx`, and generated audit reports) must remain excluded via `.gitignore`.
-- **Keep source under `src/`:** Place application modules and entrypoints (`src/app.py`, `src/cli.py`) under `src/` and run via `streamlit run src/app.py` or `python -m src.cli`.
+- **Keep source under `src/diff_pos_menus/`:** Place application modules and entrypoints (`app.py`, `cli.py`, `__main__.py`) under `src/diff_pos_menus/` and run via `streamlit run src/diff_pos_menus/app.py`, `diff-pos-menus`, or `python -m diff_pos_menus`.
 - **Required checks before committing:** Run `.venv\Scripts\pytest` and `.venv\Scripts\ruff check .` and confirm both pass with zero errors.
 - **Educational comments:** Keep detailed, clear comments in Python/Streamlit files explaining non-obvious behavior.
 

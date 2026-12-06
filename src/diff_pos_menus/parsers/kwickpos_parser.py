@@ -11,7 +11,7 @@ from typing import BinaryIO, ClassVar
 
 import pandas as pd
 
-from src.utils.normalizer import normalize_str
+from diff_pos_menus.utils.normalizer import normalize_str
 
 
 class KwickPOSParser:

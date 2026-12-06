@@ -76,7 +76,7 @@ classDiagram
 ### Phase 1: Ingestion & Schema Discovery ✅ COMPLETED
 - **Objectives:**
   - Inspect sample KwickPOS exports (`Diff1.xlsx` and `Diff2.xlsx`) to establish exact sheet names, column headers, and data formats.
-  - Build the parser module (`src/parsers/kwickpos_parser.py`) to extract clean dataframes for items, categories, and modifiers.
+  - Build the parser module (`src/diff_pos_menus/parsers/kwickpos_parser.py`) to extract clean dataframes for items, categories, and modifiers.
   - Add explicit toggle to exclude `KwickPOS-ID` column.
 - **Key Findings:**
   - `Diff1.xlsx` has blank `KwickPOS-ID` column, while `Diff2.xlsx` has assigned integer IDs. Excluding `KwickPOS-ID` prevents false-positive modifications across all rows.
@@ -84,7 +84,7 @@ classDiagram
 
 ### Phase 2: Diff Engine Core Logic ✅ COMPLETED
 - **Objectives:**
-  - Develop the comparison engine (`src/engine/comparator.py`) and data models (`src/engine/models.py`).
+  - Develop the comparison engine (`src/diff_pos_menus/engine/comparator.py`) and data models (`src/diff_pos_menus/engine/models.py`).
   - Added support for `common_columns` comparison mode (isolating item-level attribute deltas from table-level column additions).
   - Verified on `Diff1.xlsx` vs `Diff2.xlsx`:
     - **Category:** 13 unchanged (0 added, 0 removed, 0 modified)
@@ -93,16 +93,16 @@ classDiagram
 
 ### Phase 3: Reporting & Excel Export Generator ✅ COMPLETED
 - **Objectives:**
-  - Build `src/reporters/excel_reporter.py` to produce a high-fidelity audit workbook.
+  - Build `src/diff_pos_menus/reporters/excel_reporter.py` to produce a high-fidelity audit workbook.
   - Summary Dashboard sheet with metrics table, column diff alerts, and color legend.
   - Multi-sheet detail views with green/red row highlights and yellow modified cell highlights (`Old ➔ New`).
 
 ### Phase 4: Interactive Web Interface (Streamlit) ✅ COMPLETED
 - **Objectives:**
-  - Build an easy-to-use GUI for non-technical users (`src/app.py`).
+  - Build an easy-to-use GUI for non-technical users (`src/diff_pos_menus/app.py`).
   - Dual single-file drag-and-drop uploaders, `Exclude 'KwickPOS-ID'` toggle, color-coded status filters, search bars, and one-click Excel download.
 
 ### Phase 5: Testing & Quality Assurance ✅ COMPLETED
 - **Objectives:**
-  - Package project with clean CLI (`src/cli.py`) and Web UI (`src/app.py`).
-  - Automated test suite (`pytest`) with 8 unit and integration tests covering normalization, parser column exclusions, and end-to-end diff calculation.
+  - Package project with `pyproject.toml`, console script (`diff-pos-menus`), module CLI (`src/diff_pos_menus/cli.py`), and Web UI (`src/diff_pos_menus/app.py`).
+  - Automated test suite (`pytest`) covering normalization, parser column exclusions, comparator modes, Excel reporting, and CLI execution.

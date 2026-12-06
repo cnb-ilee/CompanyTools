@@ -42,15 +42,15 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-# Ensure the project root is on sys.path when launched via `streamlit run src/app.py`
-_PROJECT_ROOT = str(Path(__file__).resolve().parent.parent)
-if _PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, _PROJECT_ROOT)
+# Ensure `src/` is on sys.path when launched via `streamlit run src/diff_pos_menus/app.py`
+_SRC_ROOT = str(Path(__file__).resolve().parent.parent)
+if _SRC_ROOT not in sys.path:
+    sys.path.insert(0, _SRC_ROOT)
 
-from src.engine.comparator import MenuComparator
-from src.engine.models import DiffStatus, MenuDiffResult
-from src.parsers.kwickpos_parser import KwickPOSParser
-from src.reporters.excel_reporter import ExcelDiffReporter
+from diff_pos_menus.engine.comparator import MenuComparator
+from diff_pos_menus.engine.models import DiffStatus, MenuDiffResult
+from diff_pos_menus.parsers.kwickpos_parser import KwickPOSParser
+from diff_pos_menus.reporters.excel_reporter import ExcelDiffReporter
 
 # -----------------------------------------------------------------------------
 # 1. PAGE CONFIGURATION

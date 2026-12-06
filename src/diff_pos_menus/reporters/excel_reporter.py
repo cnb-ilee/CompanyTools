@@ -24,8 +24,8 @@ Key Features of the Generated Excel Report:
    - Dynamic Auto-Fitting: Column widths adjust automatically to fit content cleanly.
 
 3. Versatile Output Target (File vs. In-Memory):
-   `wb.save()` accepts either a file system path (used by `src/cli.py`) OR an in-memory
-   `io.BytesIO` binary buffer (used by `src/app.py` for Streamlit web downloads).
+   `wb.save()` accepts either a file system path (used by `cli.py`) OR an in-memory
+   `io.BytesIO` binary buffer (used by `app.py` for Streamlit web downloads).
 ================================================================================
 """
 
@@ -37,7 +37,7 @@ import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-from src.engine.models import DiffStatus, MenuDiffResult, SheetDiff
+from diff_pos_menus.engine.models import DiffStatus, MenuDiffResult, SheetDiff
 
 
 class ExcelDiffReporter:

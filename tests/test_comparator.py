@@ -1,12 +1,15 @@
 """Unit and integration tests for menu comparator engine."""
+
+import io
 from pathlib import Path
 
+import openpyxl
 import pandas as pd
 
-from src.engine.comparator import MenuComparator
-from src.engine.models import DiffStatus
-from src.parsers.kwickpos_parser import KwickPOSParser
-from src.reporters.excel_reporter import ExcelDiffReporter
+from diff_pos_menus.engine.comparator import MenuComparator
+from diff_pos_menus.engine.models import DiffStatus
+from diff_pos_menus.parsers.kwickpos_parser import KwickPOSParser
+from diff_pos_menus.reporters.excel_reporter import ExcelDiffReporter
 
 
 def test_synthetic_sheet_diff():
@@ -83,3 +86,32 @@ def test_integration_diff1_and_diff2():
     assert output_test_file.exists()
     assert output_test_file.stat().st_size > 0
     output_test_file.unlink(missing_ok=True)
+
+
+def test_compare_modes_and_in_memory_excel_report():
+    """Verify common_columns vs all_columns schema-drift handling and BytesIO report generation."""
+    comparator = MenuComparator()
+
+    df1 = pd.DataFrame([{"Category Name": "Drinks", "Item Name": "Cola", "Price": 2.5}])
+    df2 = pd.DataFrame(
+        [{"Category Name": "Drinks", "Item Name": "Cola", "Price": "$2.50", "Cost": 0.5}]
+    )
+
+    common_result = comparator.compare_menus(
+        {"Items": df1}, {"Items": df2}, compare_mode="common_columns"
+    )
+    assert common_result.total_changes == 0
+    assert common_result.sheets["Items"].columns_only_in_new == ["Cost"]
+
+    all_cols_result = comparator.compare_menus(
+        {"Items": df1}, {"Items": df2}, compare_mode="all_columns"
+    )
+    assert all_cols_result.total_changes == 1
+    assert all_cols_result.sheets["Items"].row_diffs[0].status == DiffStatus.MODIFIED
+
+    buf = io.BytesIO()
+    ExcelDiffReporter().generate_report(all_cols_result, buf)
+    buf.seek(0)
+    wb = openpyxl.load_workbook(buf)
+    assert "Summary Dashboard" in wb.sheetnames
+    assert "Items Diff" in wb.sheetnames
