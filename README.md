@@ -25,19 +25,22 @@ An automated diff and audit engine designed to compare two **KwickPOS** menu exp
 ```
 Diff_POS_Menus/
 ├── src/
+│   ├── app.py          # Interactive Streamlit Web UI
+│   ├── cli.py          # Command-line entry point
 │   ├── parsers/        # Ingestion and normalization for KwickPOS exports
 │   ├── engine/         # Core delta comparison & matching logic
 │   ├── reporters/      # Excel formatting (openpyxl) and export generators
 │   └── utils/          # Data sanitization, currency parsing, string matching
 ├── tests/              # Pytest test suite with mock menu datasets
-├── app.py              # Interactive Streamlit Web UI
-├── cli.py              # Command-line entry point
-├── Agent.md            # Technical architecture, detailed roadmap, and engineering notes
+├── docs/
+│   └── architecture.md # Technical architecture, detailed roadmap, and engineering notes
+├── .agents/rules/      # Workspace-level agent guardrails
+├── AGENTS.md           # Cross-agent instructions, commands, and guardrails
 ├── requirements.txt    # Project dependencies
 └── README.md           # Project documentation
 ```
 
-For an in-depth breakdown of the engineering design and phased roadmap, refer to [Agent.md](file:///c:/Users/SALES/OneDrive/Documents/Diff_POS_Menus/Agent.md).
+For an in-depth breakdown of the engineering design and phased roadmap, refer to [docs/architecture.md](docs/architecture.md). For AI coding agent instructions and commands, see [AGENTS.md](AGENTS.md).
 
 ---
 
@@ -72,18 +75,18 @@ pip install -r requirements.txt
 #### Command-Line Interface (CLI)
 ```bash
 # Compare two menus (KwickPOS-ID excluded by default)
-python cli.py Diff1.xlsx Diff2.xlsx -o menu_diff_report.xlsx
+python -m src.cli Diff1.xlsx Diff2.xlsx -o menu_diff_report.xlsx
 
 # Include KwickPOS-ID in comparison if needed
-python cli.py Diff1.xlsx Diff2.xlsx --include-id -o menu_diff_report.xlsx
+python -m src.cli Diff1.xlsx Diff2.xlsx --include-id -o menu_diff_report.xlsx
 
 # Flag all column mismatches across different schemas
-python cli.py Diff1.xlsx Diff2.xlsx --compare-mode all_columns
+python -m src.cli Diff1.xlsx Diff2.xlsx --compare-mode all_columns
 ```
 
 #### Interactive Web UI
 ```bash
-streamlit run app.py
+streamlit run src/app.py
 ```
 Open your browser to `http://localhost:8501` to drag-and-drop your Excel files, toggle `Exclude 'KwickPOS-ID'`, filter changes by status, and download color-coded `.xlsx` audit reports.
 

@@ -36,9 +36,16 @@ If you are new to Streamlit, here is the essential mental model:
 """
 
 import io
+import sys
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+
+# Ensure the project root is on sys.path when launched via `streamlit run src/app.py`
+_PROJECT_ROOT = str(Path(__file__).resolve().parent.parent)
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
 
 from src.engine.comparator import MenuComparator
 from src.engine.models import DiffStatus, MenuDiffResult
