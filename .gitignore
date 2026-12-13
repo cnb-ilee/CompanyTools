@@ -236,4 +236,16 @@ data/output/
 *.xls
 scratch_*.json
 
+# KwickPOS Image Downloader & Clover Customer Export outputs (may contain customer PII)
+secrets/
+*.exe
+*.bak
+*_Images/
+output/
+output*/
+*.csv
+*.jsonl
+*.zip
+*_checkpoint.json
+
 

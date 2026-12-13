@@ -1,8 +1,12 @@
-# Diff POS Menus — Agent Instructions
+# CompanyTools — Agent Instructions
 
-Automated diff and audit engine for comparing two KwickPOS menu export spreadsheets (`.xlsx`) across categories, items, modifiers, and pricing, with color-coded Excel audit reports, a CLI, and an interactive Streamlit web UI.
+A private collection of small, relatively simple company programs and scripts for POS merchant operations. Each tool is its own package under `src/`:
 
-For full architectural diagrams, schema notes, and the phased implementation roadmap, see [docs/architecture.md](docs/architecture.md).
+- `src/diff_pos_menus/` — KwickPOS menu diff engine (CLI + Streamlit web UI) producing color-coded Excel audits. Architecture: [docs/architecture.md](docs/architecture.md).
+- `src/kwickpos_image_downloader/` — KwickPOS image downloader GUI/CLI, released as a Windows `.exe`.
+- `src/clover_customer_export/` — Clover REST API customer export/import toolkit.
+
+AI skills are kept in the separate CompanyAISkills repository, not here.
 
 ## Session handoff
 
@@ -17,42 +21,40 @@ For full architectural diagrams, schema notes, and the phased implementation roa
 
 ## Tech Stack
 - **Language / Runtime:** Python 3.10+ (project `.venv` uses Python 3.14 on Windows)
-- **Frameworks & Libraries:** `pandas`, `openpyxl`, `pydantic`, `streamlit`, `pytest`, `ruff`
+- **Libraries:** `pandas`, `openpyxl`, `pydantic`, `streamlit`, `requests`, `tkinter`; dev: `pytest`, `ruff`; build: `PyInstaller`
 - **Package Manager:** `pip` inside `.venv`
 
 ## Standard Commands
-- **Install:** `.venv\Scripts\pip install -e ".[dev]"`
-- **Dev / Run Web UI:** `.venv\Scripts\streamlit run src/diff_pos_menus/app.py`
-- **Run CLI:** `.venv\Scripts\diff-pos-menus Diff1.xlsx Diff2.xlsx -o menu_diff_report.xlsx` (or `.venv\Scripts\python -m diff_pos_menus ...`)
+- **Install:** `.venv\Scripts\pip install -e ".[dev]"` (add `[build]` for PyInstaller)
 - **Test:** `.venv\Scripts\pytest`
-- **Lint / Format:** `.venv\Scripts\ruff check .`
+- **Lint:** `.venv\Scripts\ruff check .`
+- **Diff POS Menus:** `.venv\Scripts\diff-pos-menus Diff1.xlsx Diff2.xlsx -o menu_diff_report.xlsx`; web UI: `.venv\Scripts\streamlit run src/diff_pos_menus/app.py`
+- **KwickPOS GUI / CLI:** `.venv\Scripts\kwickpos-gui`; `.venv\Scripts\kwickpos-download <store_name> [start] [end] [--menu <file>]`
+- **Build KwickPOS `.exe`:** `.venv\Scripts\python -m PyInstaller --noconfirm --onefile --windowed --paths src/kwickpos_image_downloader --name KwickPOSImageDownloader src/kwickpos_image_downloader/kwickpos_gui.py`
+- **Clover export / import:** `.venv\Scripts\clover-export -m <MERCHANT_ID> --test`; `.venv\Scripts\clover-import -i <FILE> --dry-run`
+- **Syntax check (PowerShell):** pass explicit paths to `python -m py_compile`
 
 ## Project Structure
-- `src/diff_pos_menus/` — Core application package:
-  - `src/diff_pos_menus/__main__.py` — Module entrypoint (`python -m diff_pos_menus`)
-  - `src/diff_pos_menus/app.py` — Interactive Streamlit web UI (`streamlit run src/diff_pos_menus/app.py`)
-  - `src/diff_pos_menus/cli.py` — Command-line interface (`diff-pos-menus` console script)
-  - `src/diff_pos_menus/parsers/kwickpos_parser.py` — Multi-sheet Excel ingestion, blank cleanup, `KwickPOS-ID` exclusion, primary-key resolution
-  - `src/diff_pos_menus/engine/models.py` — Pydantic domain models (`MenuDiffResult`, `SheetDiff`, `RowDiff`, `FieldDiff`, `DiffStatus`)
-  - `src/diff_pos_menus/engine/comparator.py` — $O(N + M)$ hash-indexed comparison engine and schema-drift handling (`common_columns` vs `all_columns`)
-  - `src/diff_pos_menus/reporters/excel_reporter.py` — Styled multi-sheet Excel report generator (`openpyxl`)
-  - `src/diff_pos_menus/utils/normalizer.py` — Empty-cell, numeric/currency, and string normalization
-- `tests/` — Pytest unit and integration suite (`test_normalizer.py`, `test_parser.py`, `test_comparator.py`, `test_cli.py`)
-- `docs/` — Architecture notes, specs, and roadmap ([docs/architecture.md](docs/architecture.md))
-- `.agents/` — Workspace-level agent rules (`rules/`) and standalone skill (`skills/kwickpos-menu-diff/SKILL.md`)
+- `src/<tool_name>/` — One self-contained package per tool, with `__main__.py` and `version.py`
+- `tests/` — Test suite for all tools (`test_<area>.py`; pytest also runs the `unittest` tests)
+- `docs/` — Architecture notes and technical references
+- `.github/workflows/` — KwickPOS `.exe` release workflow
+- `.agents/rules/` — Workspace-level agent guardrails; `.agents/skills/kwickpos-menu-diff/` — companion skill for the diff tool
 
-## Architecture & Domain Context
-- **Schema-Resilient Ingestion:** POS exports may differ in column sets (e.g., `Diff2.xlsx` adds `Cost` and `Vendor Name`). Default `compare_mode="common_columns"` isolates item-level deltas without flagging every row as modified when a new column appears.
-- **KwickPOS-ID Exclusion:** `KwickPOS-ID` is excluded by default because baseline exports may have blank IDs while updated exports have populated integers, which would otherwise trigger false modifications across matching items.
-- **Identity Resolution:** Rows are matched by sheet-specific composite primary keys (e.g., `["Item Name", "Category"]` for `Items`, `["Group Name", "Modifier Name"]` for `Global Modifiers`).
-- **Decoupled Output:** Diff models in `src/engine/models.py` are independent of presentation layers (`src/app.py`, `src/cli.py`, `src/reporters/excel_reporter.py`).
+## Domain Notes (Diff POS Menus)
+- **Schema-resilient ingestion:** Default `compare_mode="common_columns"` so a new column in one export doesn't flag every row as modified.
+- **KwickPOS-ID exclusion:** Excluded by default because baseline exports may have blank IDs.
+- **Identity resolution:** Rows match on sheet-specific composite keys (e.g. `["Item Name", "Category"]` for `Items`).
 
 ## Guardrails & Conventions
-- **Never commit spreadsheets:** `.xlsx` and `.xls` files (including `Diff1.xlsx`, `Diff2.xlsx`, and generated audit reports) must remain excluded via `.gitignore`.
-- **Keep source under `src/diff_pos_menus/`:** Place application modules and entrypoints (`app.py`, `cli.py`, `__main__.py`) under `src/diff_pos_menus/` and run via `streamlit run src/diff_pos_menus/app.py`, `diff-pos-menus`, or `python -m diff_pos_menus`.
-- **Required checks before committing:** Run `.venv\Scripts\pytest` and `.venv\Scripts\ruff check .` and confirm both pass with zero errors.
-- **Educational comments:** Keep detailed, clear comments in Python/Streamlit files explaining non-obvious behavior.
+1. **Script Header Standard:** Every script must start with a header docstring explaining what it does, its requirements, and how to configure/run it.
+2. **One package per tool:** Keep each tool under `src/<tool_name>/`; keep reusable logic (parsers, clients, engines) separate from GUI/CLI entrypoints.
+3. **Catalog in README:** When adding or changing a tool, update the Tools table and section in `README.md`.
+4. **Never commit data, secrets or build artifacts:** `.env`, tokens, `.xlsx`/`.xls`/`.csv`/`.jsonl` exports (they can hold customer PII), `dist/`, `build/`, `*.exe`, `*.spec`, `*_Images/` stay untracked via `.gitignore`.
+5. **Independent versioning:** Each tool keeps its own semantic version in `src/<tool_name>/version.py` (or `__init__.py` for `diff_pos_menus`); update `README.md` when bumping. Bumping `src/kwickpos_image_downloader/version.py` on `main` triggers the release workflow.
+6. **Required checks before committing:** `.venv\Scripts\pytest` and `.venv\Scripts\ruff check .` pass with zero errors.
 
 ## Version Control
-- Default branch: `main` (`origin`: `https://github.com/cnb-ilee/Diff_POS_Menus.git`)
+- Default branch: `main`
+- `origin` = personal dev repo (`ilsun-lee/CompanyTools`); `company` = company release repo (`cnb-ilee/CompanyTools`). Push to `company` only for vetted releases.
 - Keep commits focused and verify tests/checks before committing.

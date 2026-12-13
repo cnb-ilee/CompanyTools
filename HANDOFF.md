@@ -2,30 +2,29 @@
 
 Read this first in every new session; rewrite it at the end of a session when asked for a handoff.
 
-Last updated: 2026-12-06
+Last updated: 2026-12-13
 
 ## Goal right now
 
-Maintain and extend the KwickPOS Menu Diff Engine (`src/diff_pos_menus/`) — a CLI, Python package, and Streamlit web UI for comparing two KwickPOS `.xlsx` exports.
-Standing constraints: never commit `.xlsx`/`.xls` files (excluded via `.gitignore`), keep application code under `src/diff_pos_menus/`, and confirm `.venv\Scripts\pytest` and `.venv\Scripts\ruff check .` pass before committing.
-Architecture and completed roadmap: [docs/architecture.md](docs/architecture.md); agent rules: [AGENTS.md](AGENTS.md).
+Maintain CompanyTools — the collection of small company programs and scripts under `src/` (Diff POS Menus, KwickPOS Image Downloader, Clover Customer Export).
+Standing constraints: never commit spreadsheets/CSV exports, `.env`, tokens or build artifacts; one package per tool under `src/`; confirm `.venv\Scripts\pytest` and `.venv\Scripts\ruff check .` pass before committing. See [AGENTS.md](AGENTS.md).
 
 ## Where things stand
 
-- Branch: `main` (remote `origin`: `https://github.com/cnb-ilee/Diff_POS_Menus.git`).
-- Done: Phases 1–5 in [docs/architecture.md](docs/architecture.md) are complete (latest commit `608291d`). `AGENTS.md` and `HANDOFF.md` are set up for cross-agent session handoffs.
-- Checks: `.venv\Scripts\pytest` (11 passed) and `.venv\Scripts\ruff check .` (all checks passed) on 2026-12-06.
+- Branch: `main`. Repo renamed from `Diff_POS_Menus` to `CompanyTools` (folder and both GitHub repos) on 2026-12-13.
+- `kwickpos_image_downloader` and `clover_customer_export` (code, tests, docs, release workflow) were copied in from CompanyAISkills as a fresh copy; their earlier history stays in CompanyAISkills.
+- Earlier KwickPOS `.exe` releases (`kwickpos-image-downloader-v1.0.0`, `v1.0.1`) remain on the CompanyAISkills GitHub repo; new releases will be published here.
 
 ## Next steps
 
-1. Review and commit the handoff bootstrap changes ([AGENTS.md](AGENTS.md) and [HANDOFF.md](HANDOFF.md)) to `main` once approved.
-2. Pick up the next user-requested feature, bug fix, or menu audit task using [AGENTS.md](AGENTS.md) and [.agents/skills/kwickpos-menu-diff/SKILL.md](.agents/skills/kwickpos-menu-diff/SKILL.md).
+1. Pick up the next user-requested feature, fix, or new small tool (see "Adding a new tool" in [README.md](README.md)).
 
 ## Open questions
 
-- Confirm whether to commit and push the `AGENTS.md` and `HANDOFF.md` handoff bootstrap changes to `origin/main`.
+None.
 
 ## Gotchas
 
-- Windows environment with Python 3.14 in `.venv`: always invoke `.venv\Scripts\pytest`, `.venv\Scripts\ruff`, `.venv\Scripts\streamlit`, and `.venv\Scripts\diff-pos-menus` rather than global binaries.
-- `KwickPOS-ID` is excluded by default and `compare_mode="common_columns"` is the default in `src/diff_pos_menus/engine/comparator.py` to avoid false positives from schema drift or blank baseline IDs.
+- Windows with Python 3.14 in `.venv`: invoke `.venv\Scripts\pytest`, `.venv\Scripts\ruff`, `.venv\Scripts\streamlit` etc. rather than global binaries.
+- Diff POS Menus excludes `KwickPOS-ID` and uses `compare_mode="common_columns"` by default to avoid false positives.
+- The KwickPOS release workflow only runs when `src/kwickpos_image_downloader/version.py` changes on `main`, and skips if the release tag already exists.

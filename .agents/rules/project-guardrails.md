@@ -1,6 +1,8 @@
-# Project Guardrails: Diff POS Menus
+# Project Guardrails: CompanyTools
 
-- Never commit `.xlsx` or `.xls` spreadsheet files (including sample POS exports and generated diff reports). Verify `.gitignore` keeps them untracked.
+- Never commit spreadsheets or data exports (`.xlsx`, `.xls`, `.csv`, `.jsonl`), including sample POS exports, diff reports and Clover customer exports. Verify `.gitignore` keeps them untracked.
+- Never commit `.env`, API tokens, build outputs (`dist/`, `build/`, `*.exe`, `*.spec`) or downloaded media (`*_Images/`).
 - Always run `.venv\Scripts\pytest` and `.venv\Scripts\ruff check .` before committing changes.
-- Keep application source code and entrypoints (`app.py`, `cli.py`, `__main__.py`) under `src/diff_pos_menus/` and run via `streamlit run src/diff_pos_menus/app.py`, `diff-pos-menus`, or `python -m diff_pos_menus`.
-- Default `KwickPOS-ID` exclusion to `True` and `compare_mode` to `"common_columns"` unless explicitly requested otherwise.
+- Keep each tool in its own package under `src/<tool_name>/` with its own entrypoints and version; update the Tools table in `README.md` when adding or changing one.
+- Diff POS Menus: default `KwickPOS-ID` exclusion to `True` and `compare_mode` to `"common_columns"` unless explicitly requested otherwise.
+- Every script starts with a header docstring explaining purpose, requirements, configuration and usage.
