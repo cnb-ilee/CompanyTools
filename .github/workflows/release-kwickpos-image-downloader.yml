@@ -1,0 +1,79 @@
+name: Release KwickPOS Image Downloader
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/kwickpos_image_downloader/version.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install requests openpyxl pyinstaller
+
+      - name: Read project version
+        id: version
+        shell: pwsh
+        run: |
+          $ver = python -c "import sys; sys.path.insert(0, 'src/kwickpos_image_downloader'); from version import __version__; print(__version__)"
+          $ver = $ver.Trim()
+          $tag = "kwickpos-image-downloader-v$ver"
+          echo "version=$ver" >> $env:GITHUB_OUTPUT
+          echo "tag=$tag" >> $env:GITHUB_OUTPUT
+          Write-Host "Detected version: $ver (tag: $tag)"
+
+      - name: Check if release already exists
+        id: check_release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release ${{ steps.version.outputs.tag }} already exists. Skipping build."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Syntax check
+        if: steps.check_release.outputs.exists == 'false'
+        shell: pwsh
+        run: |
+          Get-ChildItem src/kwickpos_image_downloader/*.py | ForEach-Object {
+            python -m py_compile $_.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Build Windows executable
+        if: steps.check_release.outputs.exists == 'false'
+        run: |
+          python -m PyInstaller --noconfirm --onefile --windowed --paths src/kwickpos_image_downloader --name KwickPOSImageDownloader src/kwickpos_image_downloader/kwickpos_gui.py
+
+      - name: Publish GitHub Release
+        if: steps.check_release.outputs.exists == 'false'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" `
+            "dist/KwickPOSImageDownloader.exe" `
+            --title "KwickPOS Image Downloader v${{ steps.version.outputs.version }}" `
+            --notes "Automated Windows executable build for KwickPOS Image Downloader v${{ steps.version.outputs.version }}."

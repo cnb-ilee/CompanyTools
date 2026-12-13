@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "companytools"
+version = "1.0.0"
+description = "Small company programs and scripts for POS merchant operations (menu diff, Clover customer export, KwickPOS image downloader)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0.0",
+    "openpyxl>=3.1.0",
+    "pydantic>=2.0.0",
+    "streamlit>=1.30.0",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+build = [
+    "pyinstaller>=6.0.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.4.0",
+]
+
+[project.scripts]
+diff-pos-menus = "diff_pos_menus.cli:main"
+clover-export = "clover_customer_export.export_customers:main"
+clover-import = "clover_customer_export.import_customers:main"
+kwickpos-download = "kwickpos_image_downloader.DownloadImage:main"
+kwickpos-rename = "kwickpos_image_downloader.RenameImages:main"
+kwickpos-gui = "kwickpos_image_downloader.kwickpos_gui:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# Module names are referenced by the kwickpos-download / kwickpos-rename console scripts.
+"src/kwickpos_image_downloader/DownloadImage.py" = ["N999"]
+"src/kwickpos_image_downloader/RenameImages.py" = ["N999"]
