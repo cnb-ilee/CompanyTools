@@ -56,5 +56,6 @@ AI skills are kept in the separate CompanyAISkills repository, not here.
 
 ## Version Control
 - Default branch: `main`
-- `origin` = personal dev repo (`ilsun-lee/CompanyTools`); `company` = company release repo (`cnb-ilee/CompanyTools`). Push to `company` only for vetted releases.
+- `origin` = personal dev repo (`ilsun-lee/CompanyTools`); everyday commits use the personal identity (global `user.name`/`user.email`).
+- `company` = company release repo (`cnb-ilee/CompanyTools`); it only receives release snapshot commits authored with the company identity, made by `promote.ps1` in the release-check skill. Never `git push company main` — the pre-push guard blocks personal commits there.
 - Keep commits focused and verify tests/checks before committing.
